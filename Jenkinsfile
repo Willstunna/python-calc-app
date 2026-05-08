@@ -2,20 +2,49 @@ pipeline {
     agent any
     
     stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Setup Environment') {
+            steps {
+                bat 'python -m venv venv'
+            }
+        }
+
         stage('Install') {
             steps {
-                bat 'pip install -r requirements.txt'
+                bat 'venv\\Scripts\\pip install -r requirements.txt'
             }
         }
+        
         stage('Test') {
             steps {
-                bat 'python -m pytest'
+                bat 'venv\\Scripts\\pytest'
             }
         }
+        
         stage('Deploy') {
             steps {
                 bat 'echo Deploying app'
             }
         }
+    }
+    post {
+
+        always {
+            echo 'Pipeline execution completed.'
+        }
+
+        success {
+            echo 'SUCCESS'
+        }
+
+        failure {
+            echo 'FAILED'
+        }
+        
     }
 }
